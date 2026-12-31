@@ -54,6 +54,16 @@ jobs:
           rm -f clang.tar.gz
           ./clang/bin/clang --version
 
+      - name: Patch viva-r-oss build fixes (missing fs/exfat, CRLF Kconfig)
+        working-directory: kernel
+        run: |
+          if [ ! -f fs/exfat/Kconfig ]; then
+            sed -i '/fs\/exfat\/Kconfig/d' fs/Kconfig
+            sed -i '/exfat\//d' fs/Makefile
+            sed -i 's/^CONFIG_EXFAT_FS=.*/# CONFIG_EXFAT_FS is not set/' arch/arm64/configs/${{ inputs.defconfig }} || true
+          fi
+          [ -f drivers/misc/mediatek/haptic_nv/Kconfig ] && sed -i 's/\r$//' drivers/misc/mediatek/haptic_nv/Kconfig || true
+
       - name: Optional - Integrate KernelSU Next (setup.sh)
         if: ${{ inputs.enable_ksu }}
         working-directory: kernel
